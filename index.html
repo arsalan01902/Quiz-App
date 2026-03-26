@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Animated Quiz App</title>
+    <style>
+      /* Reset */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Fonts & Body */
+      body {
+        font-family: "Poppins", sans-serif;
+        background: radial-gradient(circle at top, #c1d3ff, #f0f4f8);
+        color: #222;
+        overflow-x: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 20px;
+      }
+
+      /* Container */
+      .container {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1200px;
+        min-height: 100vh;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        padding: 20px;
+        position: relative;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 30px;
+        background: linear-gradient(120deg, #6a11cb, #2575fc, #ff6a00);
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        color: white;
+      }
+
+      header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-shadow: 1px 2px 5px rgba(0, 0, 0, 0.3);
+        animation: pulse 2s infinite;
+      }
+
+      header select,
+      header button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      header button {
+        background: #ff6a00;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      header button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Main */
+      main {
+        display: flex;
+        margin-top: 20px;
+        gap: 20px;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        flex: 0 0 250px;
+        background: #fff;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 20px;
+      }
+
+      .sidebar h2 {
+        text-align: center;
+        margin-bottom: 15px;
+        color: #2575fc;
+      }
+
+      .sidebar ul li {
+        list-style-type: none;
+        margin: 8px 0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #f0f4ff;
+        transition: all 0.3s;
+        box-shadow: inset 0 0 0 rgba(0, 0, 0, 0);
+      }
+
+      .sidebar ul li.correct {
+        background: #d4edda;
+        color: #155724;
+        font-weight: bold;
+        transform: scale(1.05);
+      }
+
+      .sidebar ul li.wrong {
+        background: #f8d7da;
+        color: #721c24;
+        font-weight: bold;
+        transform: scale(1.05);
+      }
+
+      /* Quiz area */
+      .quiz-area {
+        flex: 1;
+        padding: 10px;
+        position: relative;
+      }
+
+      /* Question Card */
+      .question-card {
+        background: linear-gradient(135deg, #ffffff, #e6f0ff, #dbe8ff);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+      }
+
+      .question-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+      }
+
+      .question-card h2 {
+        margin-bottom: 20px;
+        font-size: 24px;
+        color: #2575fc;
+      }
+
+      .question-card button {
+        display: block;
+        width: 100%;
+        margin: 12px 0;
+        padding: 15px;
+        font-size: 18px;
+        border-radius: 15px;
+        border: none;
+        cursor: pointer;
+        background: linear-gradient(120deg, #f0f4ff, #e0eaff);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition:
+          all 0.3s,
+          transform 0.2s;
+      }
+
+      .question-card button:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(120deg, #e6f0ff, #cde0ff);
+      }
+
+      .question-card button.correct {
+        background: linear-gradient(120deg, #4caf50, #81c784);
+        color: white;
+        animation: pop 0.3s;
+      }
+
+      .question-card button.wrong {
+        background: linear-gradient(120deg, #f44336, #e57373);
+        color: white;
+        animation: shake 0.3s;
+      }
+
+      /* Progress Bar */
+      .progress-bar {
+        height: 12px;
+        border-radius: 8px;
+        background: linear-gradient(120deg, #6a11cb, #2575fc, #ff6a00);
+        margin-bottom: 15px;
+        width: 0%;
+        transition: width 0.5s ease-in-out;
+      }
+
+      /* Timer */
+      #timer {
+        position: absolute;
+        top: -15px;
+        right: 0;
+        font-size: 26px;
+        font-weight: 700;
+        color: #2575fc;
+        animation: pulse 1.5s infinite;
+      }
+
+      /* Footer / Leaderboard */
+      footer {
+        background: #222;
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      footer h2 {
+        margin-bottom: 15px;
+        font-size: 24px;
+        color: #ff6a00;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      #leaderboard {
+        list-style: none;
+        width: 100%;
+        max-width: 500px;
+        margin-bottom: 15px;
+        padding: 0;
+      }
+
+      #leaderboard li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 6px 0;
+        padding: 10px 15px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #6a11cb, #2575fc);
+        color: white;
+        font-weight: bold;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s;
+      }
+
+      #leaderboard li:hover {
+        transform: scale(1.03);
+      }
+
+      /* Highlight top 3 */
+      #leaderboard li:nth-child(1) {
+        background: gold;
+        color: #222;
+      }
+      #leaderboard li:nth-child(2) {
+        background: silver;
+        color: #222;
+      }
+      #leaderboard li:nth-child(3) {
+        background: #cd7f32;
+        color: #222;
+      }
+
+      /* Restart Button */
+      #restartBtn {
+        background: #ff4757;
+        color: white;
+        font-size: 18px;
+        padding: 12px 25px;
+        border-radius: 15px;
+        cursor: pointer;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s;
+      }
+
+      #restartBtn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Keyframes */
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20%,
+        60% {
+          transform: translateX(-8px);
+        }
+        40%,
+        80% {
+          transform: translateX(8px);
+        }
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.15);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* Confetti Canvas */
+      #confettiCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 9999;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>✨ Quiz App</h1>
+        <select id="categorySelect">
+          <option value="">Select Category</option>
+        </select>
+        <button id="startBtn">Start Quiz</button>
+      </header>
+
+      <main>
+        <div id="sidebar" class="sidebar">
+          <h2>Tracker</h2>
+          <ul id="tracker"></ul>
+        </div>
+
+        <div class="quiz-area">
+          <div id="progressBar" class="progress-bar"></div>
+          <div id="questionCard" class="question-card"></div>
+          <div id="timer">15</div>
+        </div>
+      </main>
+
+      <footer>
+        <h2>Leaderboard</h2>
+        <ul id="leaderboard"></ul>
+        <button id="restartBtn">Restart Quiz</button>
+      </footer>
+    </div>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      const questionCard = document.getElementById("questionCard");
+      const progressBar = document.getElementById("progressBar");
+      const tracker = document.getElementById("tracker");
+      const leaderboardEl = document.getElementById("leaderboard");
+      const timerEl = document.getElementById("timer");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const categorySelect = document.getElementById("categorySelect");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const ctx = confettiCanvas.getContext("2d");
+
+      let questions = [];
+      let currentIndex = 0;
+      let score = 0;
+      let timer;
+      let timeLeft = 15;
+
+      // Ribbons
+      let ribbons = [];
+      let ribbonAnimation;
+
+      // Create ribbons
+      function createRibbons() {
+        ribbons = [];
+        for (let i = 0; i < 80; i++) {
+          ribbons.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 12 + 8,
+            h: Math.random() * 20 + 10,
+            angle: Math.random() * 360,
+            speed: Math.random() * 1 + 1,
+            color: `hsl(${Math.random() * 360},80%,60%)`,
+            type: Math.random() > 0.5 ? "rect" : "ellipse",
+          });
+        }
+      }
+
+      function drawRibbons() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        ribbons.forEach((r) => {
+          ctx.save();
+          ctx.translate(r.x, r.y);
+          ctx.rotate((r.angle * Math.PI) / 180);
+          ctx.fillStyle = r.color;
+          if (r.type === "rect") ctx.fillRect(-r.w / 2, -r.h / 2, r.w, r.h);
+          else
+            (ctx.beginPath(),
+              ctx.ellipse(0, 0, r.w / 2, r.h / 2, 0, 0, 2 * Math.PI),
+              ctx.fill());
+          ctx.restore();
+          r.y += r.speed;
+          r.angle += 2;
+          if (r.y > confettiCanvas.height) {
+            r.y = -20;
+            r.x = Math.random() * confettiCanvas.width;
+          }
+        });
+        ribbonAnimation = requestAnimationFrame(drawRibbons);
+      }
+
+      // Fetch categories
+      fetch("https://opentdb.com/api_category.php")
+        .then((res) => res.json())
+        .then((data) => {
+          data.trivia_categories.forEach((cat) => {
+            const option = document.createElement("option");
+            option.value = cat.id;
+            option.textContent = cat.name;
+            categorySelect.appendChild(option);
+          });
+        });
+
+      function shuffleArray(arr) {
+        return arr.sort(() => Math.random() - 0.5);
+      }
+
+      async function fetchQuestions(category) {
+        const res = await fetch(
+          `https://opentdb.com/api.php?amount=10&type=multiple${category ? `&category=${category}` : ""}`,
+        );
+        const data = await res.json();
+        if (!data.results || data.results.length === 0) {
+          alert("No questions found, fetching random ones.");
+          return fetchQuestions();
+        }
+        return data.results.map((q) => ({
+          question: q.question,
+          options: shuffleArray([...q.incorrect_answers, q.correct_answer]),
+          answer: q.correct_answer,
+        }));
+      }
+
+      // Start Quiz
+      startBtn.addEventListener("click", async () => {
+        const cat = categorySelect.value;
+        if (!cat) {
+          alert("Select a category first!");
+          return;
+        }
+        questions = await fetchQuestions(cat);
+        currentIndex = 0;
+        score = 0;
+        tracker.innerHTML = "";
+        leaderboardEl.innerHTML = "";
+        // Stop ribbons if running
+        if (ribbonAnimation) cancelAnimationFrame(ribbonAnimation);
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        nextQuestion();
+      });
+
+      // Restart
+      restartBtn.addEventListener("click", () => {
+        startBtn.click();
+      });
+
+      // Next Question
+      function nextQuestion() {
+        if (currentIndex >= questions.length) {
+          questionCard.innerHTML = `<h2>🎉 Quiz Finished! Score: ${score}/${questions.length}</h2>`;
+          clearInterval(timer);
+          saveLeaderboard();
+          renderLeaderboard();
+          // Only show ribbons if score > 5
+          if (score > 5) {
+            createRibbons();
+            drawRibbons();
+          }
+          return;
+        }
+        const q = questions[currentIndex];
+        questionCard.innerHTML = `<h2>${q.question}</h2>`;
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.innerHTML = opt;
+          btn.onclick = () => selectAnswer(btn, q.answer);
+          questionCard.appendChild(btn);
+        });
+
+        const li = document.createElement("li");
+        li.textContent = `Q${currentIndex + 1}`;
+        tracker.appendChild(li);
+
+        progressBar.style.width = `${(currentIndex / questions.length) * 100}%`;
+
+        timeLeft = 15;
+        timerEl.textContent = timeLeft;
+        clearInterval(timer);
+        timer = setInterval(() => {
+          timeLeft--;
+          timerEl.textContent = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            selectAnswer(null, q.answer);
+          }
+        }, 1000);
+      }
+
+      // Select Answer
+      function selectAnswer(btn, correct) {
+        clearInterval(timer);
+        const li = tracker.children[currentIndex];
+        if (btn && btn.textContent === correct) {
+          score++;
+          if (btn) btn.classList.add("correct");
+          li.classList.add("correct");
+        } else {
+          if (btn) btn.classList.add("wrong");
+          li.classList.add("wrong");
+        }
+        currentIndex++;
+        setTimeout(nextQuestion, 500);
+      }
+
+      // Leaderboard
+      function saveLeaderboard() {
+        const lb = JSON.parse(localStorage.getItem("quizLeaderboard") || "[]");
+        lb.push({ score, date: new Date().toLocaleString() });
+        localStorage.setItem("quizLeaderboard", JSON.stringify(lb));
+      }
+
+      function renderLeaderboard() {
+        const lb = JSON.parse(localStorage.getItem("quizLeaderboard") || "[]");
+        lb.sort((a, b) => {
+          if (b.score === a.score) return new Date(b.date) - new Date(a.date);
+          return b.score - a.score;
+        });
+        leaderboardEl.innerHTML = "";
+        lb.forEach((entry, i) => {
+          const li = document.createElement("li");
+          li.textContent = `#${i + 1} | ${entry.date} - ${entry.score}`;
+          leaderboardEl.appendChild(li);
+        });
+      }
+    </script>
+  </body>
+</html>
